@@ -6,7 +6,7 @@ require "test_helper"
 class ImporterTest < ChronoImportTest
   test "parses the Garmin Xero sample into one string" do
     csv = File.read(GARMIN_CSV)
-    results = in_2026 { parse(csv).strings }
+    results = parse(csv).strings
 
     # A Garmin export describes a single session, but the contract is always
     # an array so the caller can treat both formats the same way.

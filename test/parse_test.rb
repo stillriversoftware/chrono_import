@@ -29,11 +29,10 @@ class ParseTest < ChronoImportTest
 
   test "both formats read their times in the given zone" do
     zone = FakeEasternZone.new
-    garmin = in_2026 { parse(File.read(GARMIN_CSV), time_zone: zone).strings.first }
+    garmin = parse(File.read(GARMIN_CSV), time_zone: zone).strings.first
     labradar = parse(File.read(LABRADAR_CSV), time_zone: zone).strings.first
 
-    # Midnight, not 1:56 PM: see the known bug below.
-    assert_equal Time.utc(2026, 2, 14, 5), garmin.started_at
+    assert_equal Time.utc(2026, 2, 14, 18, 56), garmin.started_at
     assert_equal [Time.utc(2026, 2, 14, 18, 56, 35), Time.utc(2026, 2, 14, 18, 56, 59), Time.utc(2026, 2, 14, 18, 57, 29)],
       garmin.shots.map(&:recorded_at)
     assert_equal Time.utc(2026, 2, 28, 20, 37), labradar.started_at
@@ -43,7 +42,7 @@ class ParseTest < ChronoImportTest
   test "an evening string keeps its local date for every shot" do
     # 9 PM Eastern is already the next day in UTC.
     csv = garmin_csv(["1, 2519.0, 0, 0, 0, 9:01:10 PM, , ,"], date: "February 14, 2026 at 9:00 PM")
-    shot = in_2026 { parse(csv, time_zone: FakeEasternZone.new).strings.first.shots.first }
+    shot = parse(csv, time_zone: FakeEasternZone.new).strings.first.shots.first
 
     assert_equal Time.utc(2026, 2, 15, 2, 1, 10), shot.recorded_at
   end
@@ -131,16 +130,30 @@ class ParseTest < ChronoImportTest
     assert_equal "CSV contained no shot rows", error.message
   end
 
-  # KNOWN BUG, carried over from HandloaderPro unchanged. The space before the
-  # quote in `DATE, "February 14, 2024 at 1:56 PM"` makes the CSV parser split
-  # the value at its comma, so the year and time are lost: the string starts at
-  # midnight in the current year. Change these expectations with the fix.
-  test "known bug: a Garmin string is dated midnight in the current year" do
-    csv = garmin_csv(["1, 2519.0, 0, 0, 0, 1:56:35 PM, , ,"], date: "February 14, 2024 at 1:56 PM")
-    string = in_2026 { parse(csv).strings.first }
+  test "a Garmin string keeps the year and time in the file, whatever today is" do
+    csv = garmin_csv(["1, 2519.0, 0, 0, 0, 1:56:35 PM, , ,"], date: "December 31, 2024 at 1:56 PM")
 
-    assert_equal Time.utc(2026, 2, 14), string.started_at
-    assert_equal Time.utc(2026, 2, 14, 13, 56, 35), string.shots.first.recorded_at
+    Time.stub :now, Time.utc(2031, 6, 1) do
+      string = parse(csv).strings.first
+
+      assert_equal Time.utc(2024, 12, 31, 13, 56), string.started_at
+      assert_equal Time.utc(2024, 12, 31, 13, 56, 35), string.shots.first.recorded_at
+    end
+  end
+
+  test "the Garmin date is read however the row is quoted or padded" do
+    csv = garmin_csv(["1, 2519.0, , , , , , ,"])
+    row = %(DATE, "February 14, 2026 at 1:56 PM",,,,,)
+    assert_includes csv, row
+
+    [
+      %(DATE,"February 14, 2026 at 1:56 PM",,,,,),
+      %(DATE, "February 14, 2026 at 1:56 PM"),
+      %(DATE, February 14, 2026 at 1:56 PM, , ,),
+      %(DATE, "14 February 2026 at 13:56",,,,,)
+    ].each do |variant|
+      assert_equal Time.utc(2026, 2, 14, 13, 56), parse(csv.sub(row, variant)).strings.first.started_at, variant
+    end
   end
 
   # --- LabRadar ---

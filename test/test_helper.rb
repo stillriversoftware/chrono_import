@@ -17,9 +17,5 @@ class ChronoImportTest < Minitest::Test
     define_method(method_name, &block)
   end
 
-  # Garmin dates currently take their year from today (see the known bug in
-  # parse_test.rb), so tests that check one pin the clock.
-  def in_2026(&) = Time.stub(:now, Time.utc(2026, 6, 1, 12), &)
-
   def parse(source, **) = ChronoImport.parse(source, **)
 end
