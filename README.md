@@ -1,0 +1,61 @@
+# chrono_import
+
+Parses chronograph export files into plain Ruby values. HandloaderPro and ShootingLogPro share it so
+both read a file the same way. It has no Rails dependency and never touches a database.
+
+```ruby
+gem "chrono_import", github: "stillriversoftware/chrono_import", tag: "v0.1.0"
+```
+
+```ruby
+result = ChronoImport.parse(io, filename: "series1.csv", time_zone: Time.zone)
+result.format         # :garmin_shotview_csv or :labradar_series_csv
+result.parser_version # "0.1.0"
+result.strings.each do |string|
+  string.started_at
+  string.notes
+  string.shots.each { |shot| [shot.number, shot.velocity_fps, shot.recorded_at] }
+end
+
+stats = ChronoImport::Stats.new(velocities) # sample SD (n-1)
+stats = ChronoImport::Stats.parse("2843\n2851")
+```
+
+## Formats
+
+| Format | Symbol | File |
+| --- | --- | --- |
+| Garmin Xero, ShotView app (English, fps) | `:garmin_shotview_csv` | one CSV per string |
+| LabRadar LX | `:labradar_series_csv` | a series CSV, or the zip holding them |
+
+More are planned.
+
+## Time zones
+
+Exports hold wall-clock times with no zone, so pass the shooter's as `time_zone:`. It can be an
+`ActiveSupport::TimeZone`, a `TZInfo::Timezone`, or an identifier such as `"America/New_York"`.
+An identifier needs the `tzinfo` gem to be loaded already, as it is in any Rails app; this gem does
+not depend on it. The default is UTC.
+
+## Errors
+
+- `ChronoImport::UnsupportedFormatError`: no parser recognizes the file.
+- `ChronoImport::ParseError`: the format was recognized but the file couldn't be read.
+- `ChronoImport::LimitExceededError`: the file is over one of the `ChronoImport::Limits`. It is a
+  `ParseError`, so rescuing that covers both.
+
+## Development
+
+```sh
+bundle install
+bundle exec rake test
+```
+
+`test/fixtures/files/third_party/SOURCES.md` lists where each sample export came from. Hand-made
+edge-case data is built inline in the tests, never saved as if it were a real export.
+
+## Releasing
+
+1. Bump `ChronoImport::VERSION` and add a `CHANGELOG.md` entry.
+2. Tag `vX.Y.Z` and push the tag.
+3. Bump the tag in each app's Gemfile.
