@@ -7,6 +7,7 @@ require_relative "chrono_import/values"
 require_relative "chrono_import/text"
 require_relative "chrono_import/speed"
 require_relative "chrono_import/fingerprint"
+require_relative "chrono_import/fit"
 require_relative "chrono_import/clock"
 require_relative "chrono_import/stats"
 require_relative "chrono_import/parser"
@@ -39,6 +40,7 @@ module ChronoImport
 end
 
 require_relative "chrono_import/strategies/garmin_xero"
+require_relative "chrono_import/strategies/garmin_fit"
 require_relative "chrono_import/strategies/lab_radar_lx"
 require_relative "chrono_import/strategies/lab_radar_v1"
 require_relative "chrono_import/strategies/magneto_speed"
@@ -48,6 +50,7 @@ require_relative "chrono_import/strategies/two_box"
 module ChronoImport
   # The first match wins, so the stricter of two similar formats goes first.
   register(Strategies::GarminXero)
+  register(Strategies::GarminFit)
   register(Strategies::LabRadarV1)
   register(Strategies::LabRadarLx)
   register(Strategies::MagnetoSpeed)
