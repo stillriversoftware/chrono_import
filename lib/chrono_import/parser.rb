@@ -94,10 +94,14 @@ module ChronoImport
 
     # [kind, document] pairs. A plain upload is a single :text document, and a
     # LabRadar zip is one per series, ordered by series number so the strings
-    # come back in the order they were shot. A FIT file is its messages.
+    # come back in the order they were shot. A FIT file is its
+    # messages, and a spreadsheet is one :workbook.
     def documents
       return [[:fit, Fit.new(@bytes).messages]] if Fit.match?(@bytes)
       return [[:text, normalize(@bytes)]] unless zip?
+
+      workbook = Workbook.open(@bytes, limits: @limits)
+      return [[:workbook, workbook]] if workbook
 
       entries = read_zip_entries
       if entries.empty?

@@ -35,19 +35,21 @@ module ChronoImport
       end
 
       def parse
-        metadata_rows, shot_rows = read_rows
-
-        started_at = parse_date(metadata_rows)
-        raise ParseError, "Could not find session DATE" unless started_at
-
-        [ShotString.new(
-          started_at: started_at,
-          notes: session_note(metadata_rows),
-          shots: shot_rows.map.with_index(1) { |row, number| build_shot(row, number, started_at) }
-        )]
+        [build_string(*read_rows)]
       end
 
       private
+
+      def build_string(metadata_rows, shot_rows)
+        started_at = parse_date(metadata_rows)
+        raise ParseError, "Could not find session DATE" unless started_at
+
+        ShotString.new(
+          started_at: started_at,
+          notes: session_note(metadata_rows),
+          shots: shot_rows.map.with_index(1) { |row, number| build_shot(row, number, started_at) }
+        )
+      end
 
       def read_rows
         header = @raw.match(HEADER)

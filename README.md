@@ -26,13 +26,14 @@ stats = ChronoImport::Stats.parse("2843\n2851")
 | Format | Symbol | File |
 | --- | --- | --- |
 | Garmin Xero, ShotView app (English or German, fps or m/s) | `:garmin_shotview_csv` | one CSV per string |
+| Garmin ShotView app, Excel export | `:garmin_shotview_xlsx` | one sheet per string |
+| Garmin Xero C1 Pro, over USB | `:garmin_fit` | one `.fit` file per string |
 | LabRadar LX | `:labradar_series_csv` | a series CSV, or the zip holding them |
 | LabRadar V1 | `:labradar_v1_csv` | `SRxxxx Report.csv` |
 | MagnetoSpeed V3 | `:magnetospeed_csv` | `LOG.CSV`, many strings, no dates |
 | ShotMarker | `:shotmarker_csv` | `SM_shotslog` CSV, many strings, speeds at the target |
 | Two-Box Chrono | `:two_box_csv` | one speed per line, no dates |
-
-More are planned.
+| Athlon Rangecraft | `:athlon_rangecraft_xlsx` | one sheet per string |
 
 Velocities always come back in fps; exports in m/s are converted.
 
@@ -49,7 +50,7 @@ An app accepts every format unless it passes the ones it wants: `formats: [:garm
 
 ## Time zones
 
-Exports hold wall-clock times with no zone, so pass the shooter's as `time_zone:`. It can be an
+Most exports hold wall-clock times with no zone (Garmin's `.fit` files are the exception), so pass the shooter's as `time_zone:`. It can be an
 `ActiveSupport::TimeZone`, a `TZInfo::Timezone`, or an identifier such as `"America/New_York"`.
 An identifier needs the `tzinfo` gem to be loaded already, as it is in any Rails app; this gem does
 not depend on it. The default is UTC.
@@ -81,7 +82,7 @@ end
 This works when the gem is installed from git, because Bundler checks out the whole repository. A built
 gem ships only `lib/`, so there these methods raise `ChronoImport::Fixtures::Unavailable`.
 
-Most of the samples are formats the parser doesn't read yet. `NOTICE.md` in that folder credits their
+The parser reads every sample but the LabRadar V1's per-shot `Track.csv`. `NOTICE.md` in that folder credits their
 authors, and `SOURCES.md` describes each layout.
 
 ## Development
