@@ -17,7 +17,7 @@ module ChronoImport
     class LabRadarLx
       METADATA_LABELS = [
         "notes", "device id", "series no", "temperature", "humidity",
-        "station pressure", "wind speed", "wind dir."
+        "station pressure", "wind speed", "wind dir.", "units velocity", "stats - average"
       ].freeze
 
       # The unit's spelling => ours.
@@ -90,8 +90,8 @@ module ChronoImport
 
           shots << Shot.new(
             number: shots.length + 1,
-            velocity_fps: velocity,
-            recorded_at: parse_recorded_at(row, columns)
+            recorded_at: parse_recorded_at(row, columns),
+            **Speed.attributes(velocity, velocity_unit(metadata_rows))
           )
         end
 
@@ -126,9 +126,20 @@ module ChronoImport
         time = columns[:time] && row[columns[:time]].to_s.strip
         return nil if Text.blank?(date)
 
-        @clock.parse([date, time].reject { |part| Text.blank?(part) }.join(" "))
+        @clock.parse([parse_date(date), time].reject { |part| Text.blank?(part) }.join(" "))
       rescue ArgumentError
         nil
+      end
+
+      # Already in an order the clock reads. The V1 differs.
+      def parse_date(text) = text
+
+      # The shot table doesn't name its unit, but the lines above it do.
+      def velocity_unit(rows)
+        unit = metadata(rows, "Units velocity") || metadata(rows, "Stats - Average", 2)
+        return "fps" unless unit
+
+        Speed.unit(unit) || raise(ParseError, "Unknown velocity unit: #{unit}")
       end
 
       def build_notes(rows)
@@ -172,6 +183,4 @@ module ChronoImport
       end
     end
   end
-
-  register(Strategies::LabRadarLx)
 end

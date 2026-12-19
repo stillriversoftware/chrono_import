@@ -40,3 +40,11 @@ end
 
 require_relative "chrono_import/strategies/garmin_xero"
 require_relative "chrono_import/strategies/lab_radar_lx"
+require_relative "chrono_import/strategies/lab_radar_v1"
+
+module ChronoImport
+  # The first match wins, so the stricter of two similar formats goes first.
+  register(Strategies::GarminXero)
+  register(Strategies::LabRadarV1)
+  register(Strategies::LabRadarLx)
+end

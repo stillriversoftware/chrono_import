@@ -24,7 +24,8 @@ Lowest/Ext. Spread/Std. Dev) then the table `Shot ID;V0;V1;V2;V3;V5;V10;Ke0;...;
 fps / yd / ft-lbf / grain here. Date `MM-DD-YYYY`, time `HH:MM:SS`, every data row ends with a trailing `;`.
 Quirks: header lines are padded with NUL bytes (`\0`) at the start and before trailing spaces, so `file`
 calls it "data" (strip NULs and trim). Velocities in the table are rounded to integers while stats have 2
-decimals. Shot IDs have gaps (SR0003 skips 0013-0020) because deleted shots are not renumbered. V-column
+decimals. Shot IDs have gaps when a shot was deleted, because the rest are not renumbered (neither of these files
+has one). V-column
 distances (1,2,3,5,10) are user-set and vary between series. SR0004 has a large spread (324 fps).
 Track file: one per shot, `sep=;`, small header (Device ID, Series No, Shot No), then `Time (s);Vel (fps);Dist (yd);SNR`, first row SNR is `-`. No NUL padding.
 

@@ -155,11 +155,12 @@ module ChronoImport
 
     # Strip a UTF-8 BOM if present (Garmin Xero exports lead with one), then hand
     # back UTF-8 text. `scrub` replaces any stray bytes that aren't valid UTF-8 so
-    # a note typed in another encoding can't blow up the CSV parser.
+    # a note typed in another encoding can't blow up the CSV parser. The original
+    # LabRadar pads its header lines with NULs, which are dropped.
     def normalize(bytes)
       bin = bytes.dup.force_encoding(Encoding::ASCII_8BIT)
       bin = bin.byteslice(BOM.bytesize..) if bin.start_with?(BOM)
-      bin.force_encoding(Encoding::UTF_8).scrub
+      bin.force_encoding(Encoding::UTF_8).scrub.delete("\0")
     end
   end
 end
