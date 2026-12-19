@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - Added: LabRadar V1, MagnetoSpeed V3, ShotMarker and Two-Box Chrono files.
 - Added: `file_sha256` on the result; `device_id`, `conditions`, `velocity_location` and `fingerprint` on
