@@ -63,6 +63,27 @@ module Exports
     CSV
   end
 
+  # A small spreadsheet. sheets is {name => rows}, and nil cells are left out of
+  # the file, as the real exports do.
+  def xlsx_with(sheets)
+    columns = ("A".."Z").to_a
+    parts = {
+      "xl/workbook.xml" => "<workbook><sheets>" + sheets.keys.map.with_index(1) { |name, n|
+        %(<sheet name="#{name}" sheetId="#{n}" r:id="rId#{n}"/>)
+      }.join + "</sheets></workbook>",
+      "xl/_rels/workbook.xml.rels" => "<Relationships>" + sheets.keys.map.with_index(1) { |_name, n|
+        %(<Relationship Id="rId#{n}" Target="worksheets/sheet#{n}.xml"/>)
+      }.join + "</Relationships>"
+    }
+    sheets.each_value.with_index(1) do |rows, n|
+      parts["xl/worksheets/sheet#{n}.xml"] = "<worksheet><sheetData>" + rows.map.with_index(1) { |row, r|
+        cells = row.map.with_index { |value, c| %(<c r="#{columns[c]}#{r}" t="inlineStr"><is><t>#{value}</t></is></c>) if value }
+        %(<row r="#{r}">#{cells.join}</row>)
+      }.join + "</sheetData></worksheet>"
+    end
+    zip_with(parts)
+  end
+
   def zip_with(files)
     Zip::OutputStream.write_buffer do |zip|
       files.each do |name, content|

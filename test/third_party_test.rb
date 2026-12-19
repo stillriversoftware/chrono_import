@@ -14,7 +14,7 @@ class ThirdPartyTest < ChronoImportTest
 
   SHOTVIEW = SAMPLES.grep(%r{\Agarmin-xero-c1/.*\.csv\z}).freeze
 
-  READ = (LABRADAR_V1 + SHOTVIEW + SAMPLES.grep(%r{\A(?:magnetospeed|shotmarker|twobox-chrono)/})).freeze
+  READ = (LABRADAR_V1 + SHOTVIEW + SAMPLES.grep(%r{\A(?:magnetospeed|shotmarker|twobox-chrono)/|\.(?:fit|xlsx)\z})).freeze
 
   test "the samples are present" do
     assert_equal 25, SAMPLES.length

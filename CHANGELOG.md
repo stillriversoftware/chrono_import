@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Added: LabRadar V1, MagnetoSpeed V3, ShotMarker and Two-Box Chrono files.
+- Added: LabRadar V1, MagnetoSpeed V3, ShotMarker, Two-Box Chrono, Garmin FIT, ShotView XLSX and Athlon
+  Rangecraft XLSX files.
 - Added: `file_sha256` on the result; `device_id`, `conditions`, `velocity_location` and `fingerprint` on
   each string; `original_value`, `original_unit` and `excluded` on each shot.
 - Added: a `formats:` option, so an app accepts only the formats it's ready for. Without it, an app accepts

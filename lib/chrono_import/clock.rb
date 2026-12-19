@@ -28,6 +28,9 @@ module ChronoImport
       parts[:offset] ? in_zone(time) : from_wall_clock(time)
     end
 
+    # An exact instant, in seconds since the Unix epoch, shown in the zone.
+    def at(seconds) = in_zone(Time.at(seconds))
+
     private
 
     def resolve(time_zone)
