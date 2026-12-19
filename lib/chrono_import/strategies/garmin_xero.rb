@@ -101,10 +101,15 @@ module ChronoImport
         row && Text.presence(row[1].to_s.strip)
       end
 
-      # Garmin DATE row: `DATE, "February 14, 2026 at 1:56 PM",,,,,`
+      # Garmin DATE row: `DATE, "February 14, 2026 at 1:56 PM",,,,,`. The space
+      # before the quote stops the CSV parser treating it as a quoted field, so
+      # the value arrives split at its own comma and has to be put back together.
       def parse_date(rows)
-        raw = metadata(rows, "date")
-        raw && @clock.parse(raw.sub(" at ", " "))
+        row = rows.find { |r| r.first.to_s.strip.casecmp?("date") }
+        return nil unless row
+
+        raw = row.drop(1).join(",").delete('"').sub(/[,\s]+\z/, "").strip
+        @clock.parse(raw.sub(" at ", " "))
       rescue ArgumentError
         nil
       end
