@@ -20,9 +20,9 @@ module ChronoImport
       # The German month names Ruby's date parser can't read.
       GERMAN_MONTHS = {"märz" => "March", "mai" => "May", "oktober" => "October", "dezember" => "December"}.freeze
 
-      METERS_PER_FOOT = 0.3048
-
       def self.format = :garmin_shotview_csv
+
+      def self.kind = :text
 
       def self.detect(raw)
         raw.match?(HEADER)
@@ -53,7 +53,7 @@ module ChronoImport
         header = @raw.match(HEADER)
         raise ParseError, "Could not find shot data header" unless header
 
-        @metric = header[1].casecmp?("mps")
+        @unit = Speed.unit(header[1])
         metadata_rows = []
         shot_rows = []
         reading_shots = true
@@ -92,17 +92,12 @@ module ChronoImport
       def build_shot(row, number, started_at)
         Shot.new(
           number: number,
-          velocity_fps: parse_velocity(row[1].to_s),
           recorded_at: parse_time(row[5].to_s.strip, started_at),
           clean_bore: parse_bool(row[6]),
           cold_bore: parse_bool(row[7]),
-          notes: parse_note(row[8])
+          notes: parse_note(row[8]),
+          **Speed.attributes(parse_number(row[1].to_s), @unit)
         )
-      end
-
-      def parse_velocity(text)
-        speed = parse_number(text)
-        @metric ? (speed / METERS_PER_FOOT).round(2) : speed
       end
 
       # Reads "2519.0", "1,369.8" and the German "696,7" and "1.024,5". The last

@@ -178,13 +178,15 @@ class ParseTest < ChronoImportTest
   end
 
   test "LabRadar conditions: Celsius, decimals, an unknown unit, and wind with no direction" do
-    notes = ->(csv) { parse(csv).strings.first.notes.lines.last.chomp }
+    conditions = lambda do |csv|
+      parse(csv).strings.first.conditions.to_h.compact.transform_values { |measurement| [measurement.value, measurement.unit] }
+    end
 
-    celsius = labradar_csv([LABRADAR_SHOT], temperature: "16.50", wind_speed: "4.00").sub("degF", "degC")
-    assert_equal "16.5°C, wind 4 mph", notes.call(celsius)
+    celsius = labradar_csv([LABRADAR_SHOT], temperature: "16.50", wind_speed: "4,5").sub("degF", "degC")
+    assert_equal({temperature: [16.5, "°C"], wind_speed: [4.5, "mph"]}, conditions.call(celsius))
 
     kelvin = labradar_csv([LABRADAR_SHOT], temperature: "290").sub("degF", "K")
-    assert_equal "290 K", notes.call(kelvin)
+    assert_equal({temperature: [290.0, "K"]}, conditions.call(kelvin))
   end
 
   test "a LabRadar series with no usable date is a ParseError naming the series" do

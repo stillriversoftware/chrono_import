@@ -1,11 +1,12 @@
 # frozen_string_literal: true
 
+require "digest"
 require "stringio"
 require "zip"
 
 module ChronoImport
-  # Reads an upload within its limits, splits it into text documents, and hands
-  # each to the strategy that recognizes it.
+  # Reads an upload within its limits, splits it into documents, and hands each
+  # to the strategy that recognizes it.
   #
   # Aggregates (avg, SD, ES) in the source file are ignored: the apps recompute
   # them so editing or deleting a shot keeps the math honest. Downrange
@@ -24,7 +25,8 @@ module ChronoImport
 
     READ_CHUNK_BYTES = 64 * 1024
 
-    def initialize(source, time_zone: nil, limits: DEFAULT_LIMITS)
+    def initialize(source, time_zone: nil, limits: DEFAULT_LIMITS, formats: nil)
+      @formats = formats
       @limits = limits
       @clock = Clock.new(time_zone)
       # Hold the input as raw bytes: a zip must not be forced to UTF-8 before we
@@ -38,8 +40,8 @@ module ChronoImport
       total_shots = 0
       format = nil
 
-      documents.each do |document|
-        strategy = ChronoImport.strategies.find { |s| s.detect(document) }
+      documents.each do |kind, document|
+        strategy = strategy_for(kind, document)
         raise UnsupportedFormatError, "No chronograph parser matched this file" unless strategy
 
         format ||= strategy.format
@@ -51,15 +53,22 @@ module ChronoImport
         total_shots += parsed.sum { |string| string.shots.length }
         raise LimitExceededError, "File contains too many shots" if total_shots > @limits.total_shots
 
-        strings.concat(parsed)
+        utc = strategy.respond_to?(:utc_times?) && strategy.utc_times?
+        strings.concat(parsed.map { |string| string.with(fingerprint: Fingerprint.of(string, utc: utc)) })
       end
 
       raise ParseError, "File contained no shot rows" if strings.empty?
 
-      Result.new(format: format, parser_version: VERSION, strings: strings)
+      Result.new(format: format, parser_version: VERSION, strings: strings,
+        file_sha256: Digest::SHA256.hexdigest(@bytes))
     end
 
     private
+
+    def strategy_for(kind, document)
+      strategy = ChronoImport.strategies.find { |s| s.kind == kind && s.detect(document) }
+      strategy if @formats.nil? || @formats.include?(strategy&.format)
+    end
 
     def read_upload(source)
       if source.respond_to?(:read)
@@ -83,11 +92,11 @@ module ChronoImport
       buffer
     end
 
-    # One entry per CSV document to parse: a plain upload is a single document,
-    # a LabRadar zip is one per series, ordered by series number so the strings
+    # [kind, document] pairs. A plain upload is a single :text document, and a
+    # LabRadar zip is one per series, ordered by series number so the strings
     # come back in the order they were shot.
     def documents
-      return [normalize(@bytes)] unless zip?
+      return [[:text, normalize(@bytes)]] unless zip?
 
       entries = read_zip_entries
       if entries.empty?
@@ -95,7 +104,7 @@ module ChronoImport
           "Zip contained no LabRadar series files (expected series1.csv, series2.csv, ...)"
       end
 
-      entries.sort_by(&:first).map(&:last)
+      entries.sort_by(&:first).map { |_number, text| [:text, text] }
     end
 
     # `zip?` only checks the leading magic bytes, so anything from a truncated
