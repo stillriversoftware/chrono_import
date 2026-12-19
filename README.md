@@ -9,7 +9,7 @@ gem "chrono_import", github: "stillriversoftware/chrono_import", tag: "v0.1.3"
 
 ```ruby
 result = ChronoImport.parse(io, filename: "series1.csv", time_zone: Time.zone)
-result.format         # :garmin_shotview_csv or :labradar_series_csv
+result.format         # such as :garmin_shotview_csv; see Formats
 result.parser_version # "0.1.3"
 result.strings.each do |string|
   string.started_at
@@ -27,10 +27,25 @@ stats = ChronoImport::Stats.parse("2843\n2851")
 | --- | --- | --- |
 | Garmin Xero, ShotView app (English or German, fps or m/s) | `:garmin_shotview_csv` | one CSV per string |
 | LabRadar LX | `:labradar_series_csv` | a series CSV, or the zip holding them |
+| LabRadar V1 | `:labradar_v1_csv` | `SRxxxx Report.csv` |
+| MagnetoSpeed V3 | `:magnetospeed_csv` | `LOG.CSV`, many strings, no dates |
+| ShotMarker | `:shotmarker_csv` | `SM_shotslog` CSV, many strings, speeds at the target |
+| Two-Box Chrono | `:two_box_csv` | one speed per line, no dates |
 
 More are planned.
 
 Velocities always come back in fps; exports in m/s are converted.
+
+An app accepts every format unless it passes the ones it wants: `formats: [:garmin_shotview_csv]`.
+
+## What comes back
+
+- **Result:** `format`, `parser_version`, `strings` and `file_sha256`.
+- **String:** `started_at` (nil when the file has no date), `notes`, `shots`, `device_id`, `conditions`,
+  `velocity_location` (`:muzzle` or `:target`) and `fingerprint`, which is the same for the same string in
+  another file.
+- **Shot:** `number`, `velocity_fps`, `recorded_at`, `clean_bore`, `cold_bore`, `notes`, `original_value`,
+  `original_unit` (`"fps"` or `"m/s"`) and `excluded`, for a shot the file itself doesn't count.
 
 ## Time zones
 
