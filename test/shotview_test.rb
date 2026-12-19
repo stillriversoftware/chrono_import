@@ -68,13 +68,13 @@ class ShotviewTest < ChronoImportTest
   end
 
   test "the title can say anything" do
-    expected = parse(File.read(GARMIN_CSV))
+    expected = parse(File.read(GARMIN_CSV)).strings
 
     ['"Date, January 1, 2001"', "Session Note,not a note", '6.5" barrel', '"24" barrel"', '"unclosed',
       "-,,,", "1, 9999.0, , , , , , ,", "Speed (MPS) test", ""].each do |title|
       csv = File.read(GARMIN_CSV).sub(/\A.*$/) { title }
 
-      assert_equal expected, parse(csv), "title: #{title}"
+      assert_equal expected, parse(csv).strings, "title: #{title}"
     end
   end
 

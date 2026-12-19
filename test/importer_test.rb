@@ -158,7 +158,7 @@ class ImporterTest < ChronoImportTest
     assert_equal 37, result.started_at.min
   end
 
-  test "summarizes recorded shooting conditions into the session notes" do
+  test "reads recorded shooting conditions, and keeps them out of the notes" do
     csv = labradar_csv(
       ["0001;2500.00;2450.00;2900.00;2800.00;370.00;9.72;2026-02-28;15:37;"],
       notes: "Load development, 41.5gr",
@@ -169,8 +169,12 @@ class ImporterTest < ChronoImportTest
     assert_equal <<~NOTES.strip, result.notes
       Load development, 41.5gr
       LabRadar series 007 (LBR0001)
-      62°F, 41% humidity, 1013 mbar, wind 4 mph @ 270°
     NOTES
+    assert_equal(
+      {temperature: [62.0, "°F"], humidity: [41.0, "%"], pressure: [1013.0, "mbar"],
+       wind_speed: [4.0, "mph"], wind_direction: [270.0, "°"]},
+      result.conditions.to_h.transform_values { |measurement| [measurement.value, measurement.unit] }
+    )
   end
 
   test "omits conditions the unit left at zero" do
@@ -180,7 +184,9 @@ class ImporterTest < ChronoImportTest
     )
     result = parse(csv).strings.first
 
-    assert_equal "LabRadar series 007 (LBR0001)\n62°F", result.notes
+    assert_equal "LabRadar series 007 (LBR0001)", result.notes
+    assert_equal ChronoImport::Conditions.new(temperature: ChronoImport::Measurement.new(value: 62.0, unit: "°F")),
+      result.conditions
   end
 
   test "ignores a series that was exported with no shots" do
