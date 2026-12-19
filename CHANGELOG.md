@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.3
+
+- Fixed: a Garmin ShotView CSV was refused if its session had been renamed, because the parser looked for
+  ShotView's default title. The title is now ignored.
+- Fixed: newer ShotView exports, with a `Speed (FPS)` header and thousands separators (`"1,369.8"`),
+  weren't read.
+- Fixed: an empty shot note in an older ShotView export was read as a pair of quotes.
+- Added: ShotView exports in m/s, converted to fps, and German ones.
+- Changed: a ShotView date that can only be partly read is now a `ParseError`. The missing parts used to
+  be filled in from today.
+
 ## 0.1.2
 
 - Added `ChronoImport::Fixtures` (`require "chrono_import/fixtures"`), so the apps' tests can use this

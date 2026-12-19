@@ -4,13 +4,13 @@ Parses chronograph export files into plain Ruby values. HandloaderPro and Shooti
 both read a file the same way. It has no Rails dependency and never touches a database.
 
 ```ruby
-gem "chrono_import", github: "stillriversoftware/chrono_import", tag: "v0.1.2"
+gem "chrono_import", github: "stillriversoftware/chrono_import", tag: "v0.1.3"
 ```
 
 ```ruby
 result = ChronoImport.parse(io, filename: "series1.csv", time_zone: Time.zone)
 result.format         # :garmin_shotview_csv or :labradar_series_csv
-result.parser_version # "0.1.2"
+result.parser_version # "0.1.3"
 result.strings.each do |string|
   string.started_at
   string.notes
@@ -25,10 +25,12 @@ stats = ChronoImport::Stats.parse("2843\n2851")
 
 | Format | Symbol | File |
 | --- | --- | --- |
-| Garmin Xero, ShotView app (English, fps) | `:garmin_shotview_csv` | one CSV per string |
+| Garmin Xero, ShotView app (English or German, fps or m/s) | `:garmin_shotview_csv` | one CSV per string |
 | LabRadar LX | `:labradar_series_csv` | a series CSV, or the zip holding them |
 
 More are planned.
+
+Velocities always come back in fps; exports in m/s are converted.
 
 ## Time zones
 
