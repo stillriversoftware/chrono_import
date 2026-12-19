@@ -4,13 +4,13 @@ Parses chronograph export files into plain Ruby values. HandloaderPro and Shooti
 both read a file the same way. It has no Rails dependency and never touches a database.
 
 ```ruby
-gem "chrono_import", github: "stillriversoftware/chrono_import", tag: "v0.1.3"
+gem "chrono_import", github: "stillriversoftware/chrono_import", tag: "v0.2.0"
 ```
 
 ```ruby
 result = ChronoImport.parse(io, filename: "series1.csv", time_zone: Time.zone)
 result.format         # such as :garmin_shotview_csv; see Formats
-result.parser_version # "0.1.3"
+result.parser_version # "0.2.0"
 result.strings.each do |string|
   string.started_at
   string.notes

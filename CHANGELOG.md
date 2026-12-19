@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - Added: LabRadar V1, MagnetoSpeed V3, ShotMarker, Two-Box Chrono, Garmin FIT, ShotView XLSX and Athlon
   Rangecraft XLSX files.
