@@ -149,7 +149,9 @@ Many strings per file (53, 61 and 2), each starts with a line `date,string name,
 `,time,id,tags,score,x (mm),y (mm),x (inch),y (inch),x (moa),y (moa),x (mil),y (mil),v (m/s),v (fps),yaw (deg), pitch (deg),quality`.
 Every row starts with an empty field and ends with an extra trailing comma (19 fields on data rows vs 18 header
 names). Time is 12-hour `6:57:23 pm`, no date on shot rows. Velocity in both m/s and fps (at the target).
-Shot ids: `S1` sighters, `1..n` record shots, `(S1+)` hidden shots tagged `hidden/warning-angle`.
+Shot ids: `S1` sighters, `1..n` record shots, `(S1+)`, `(14-15)` and the like hidden shots tagged `hidden`,
+`warning-angle` or both. Most strings end with `avg:` and `SD:` rows, which have no time. Those averages cover
+the record shots only.
 Quirks: 2025 files use LF, the 2019 file uses CRLF; the 2019 file has the `quality` column filled, 2025 mostly
 empty. Header has a space in `, pitch (deg)`.
 
