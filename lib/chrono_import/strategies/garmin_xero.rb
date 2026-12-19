@@ -176,6 +176,4 @@ module ChronoImport
       end
     end
   end
-
-  register(Strategies::GarminXero)
 end

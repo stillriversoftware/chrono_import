@@ -24,7 +24,8 @@ Lowest/Ext. Spread/Std. Dev) then the table `Shot ID;V0;V1;V2;V3;V5;V10;Ke0;...;
 fps / yd / ft-lbf / grain here. Date `MM-DD-YYYY`, time `HH:MM:SS`, every data row ends with a trailing `;`.
 Quirks: header lines are padded with NUL bytes (`\0`) at the start and before trailing spaces, so `file`
 calls it "data" (strip NULs and trim). Velocities in the table are rounded to integers while stats have 2
-decimals. Shot IDs have gaps (SR0003 skips 0013-0020) because deleted shots are not renumbered. V-column
+decimals. Shot IDs have gaps when a shot was deleted, because the rest are not renumbered (neither of these files
+has one). V-column
 distances (1,2,3,5,10) are user-set and vary between series. SR0004 has a large spread (324 fps).
 Track file: one per shot, `sep=;`, small header (Device ID, Series No, Shot No), then `Time (s);Vel (fps);Dist (yd);SNR`, first row SNR is `-`. No NUL padding.
 
@@ -148,7 +149,9 @@ Many strings per file (53, 61 and 2), each starts with a line `date,string name,
 `,time,id,tags,score,x (mm),y (mm),x (inch),y (inch),x (moa),y (moa),x (mil),y (mil),v (m/s),v (fps),yaw (deg), pitch (deg),quality`.
 Every row starts with an empty field and ends with an extra trailing comma (19 fields on data rows vs 18 header
 names). Time is 12-hour `6:57:23 pm`, no date on shot rows. Velocity in both m/s and fps (at the target).
-Shot ids: `S1` sighters, `1..n` record shots, `(S1+)` hidden shots tagged `hidden/warning-angle`.
+Shot ids: `S1` sighters, `1..n` record shots, `(S1+)`, `(14-15)` and the like hidden shots tagged `hidden`,
+`warning-angle` or both. Most strings end with `avg:` and `SD:` rows, which have no time. Those averages cover
+the record shots only.
 Quirks: 2025 files use LF, the 2019 file uses CRLF; the 2019 file has the `quality` column filled, 2025 mostly
 empty. Header has a space in `, pitch (deg)`.
 

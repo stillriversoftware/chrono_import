@@ -3,38 +3,30 @@
 require "test_helper"
 require "chrono_import/fixtures"
 
-# No parser handles most of these formats yet. Until one does, each real export must be
-# turned away with one of this gem's errors: never a crash, never bad data. As
-# a format is added, move its files out of here and into that parser's tests.
+# The samples no parser reads. Each must be turned away with one of this gem's
+# errors: never a crash, never bad data. As a format is added, its samples go
+# into READ and are tested with that parser.
 class ThirdPartyTest < ChronoImportTest
   DIR = ChronoImport::Fixtures.root
   SAMPLES = ChronoImport::Fixtures.all.map { _1.delete_prefix("#{DIR}/") }
 
-  # LabRadar V1 looks like the LX format, but its MM-DD-YYYY dates aren't read yet.
-  LABRADAR_V1 = ["labradar-v1/SR0003 Report.csv", "labradar-v1/SR0004 Report.csv"].freeze
+  LABRADAR_V1 = SAMPLES.grep(/ Report\.csv\z/).freeze
 
-  # Read by the Garmin parser; see shotview_test.rb.
   SHOTVIEW = SAMPLES.grep(%r{\Agarmin-xero-c1/.*\.csv\z}).freeze
+
+  READ = (LABRADAR_V1 + SHOTVIEW + SAMPLES.grep(%r{\A(?:magnetospeed|shotmarker|twobox-chrono)/})).freeze
 
   test "the samples are present" do
     assert_equal 25, SAMPLES.length
-    assert_empty LABRADAR_V1 - SAMPLES
+    assert_equal 2, LABRADAR_V1.length
     assert_equal 9, SHOTVIEW.length
   end
 
-  (SAMPLES - LABRADAR_V1 - SHOTVIEW).each do |path|
+  (SAMPLES - READ).each do |path|
     test "#{path} is unsupported" do
       File.open(File.join(DIR, path), "rb") do |io|
         assert_raises(ChronoImport::UnsupportedFormatError) { parse(io, filename: File.basename(path)) }
       end
-    end
-  end
-
-  LABRADAR_V1.each do |path|
-    test "#{path} is refused rather than imported with a wrong date" do
-      error = assert_raises(ChronoImport::ParseError) { parse(File.binread(File.join(DIR, path))) }
-
-      assert_match(/could not determine the date/i, error.message)
     end
   end
 end
