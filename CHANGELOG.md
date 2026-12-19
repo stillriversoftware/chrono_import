@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2
+
+- Added `ChronoImport::Fixtures` (`require "chrono_import/fixtures"`), so the apps' tests can use this
+  repository's sample exports without copying them.
+- Added 15 real sample exports from Garmin ShotView, Garmin FIT, Athlon Rangecraft and ShotMarker.
+  Shooters' names were removed from the ShotMarker ones. No parser changes.
+
 ## 0.1.1
 
 - Fixed: a Garmin ShotView string was dated midnight in the current year, whatever the file said. It
