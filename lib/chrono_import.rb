@@ -42,6 +42,7 @@ require_relative "chrono_import/strategies/garmin_xero"
 require_relative "chrono_import/strategies/lab_radar_lx"
 require_relative "chrono_import/strategies/lab_radar_v1"
 require_relative "chrono_import/strategies/magneto_speed"
+require_relative "chrono_import/strategies/two_box"
 
 module ChronoImport
   # The first match wins, so the stricter of two similar formats goes first.
@@ -49,4 +50,5 @@ module ChronoImport
   register(Strategies::LabRadarV1)
   register(Strategies::LabRadarLx)
   register(Strategies::MagnetoSpeed)
+  register(Strategies::TwoBox)
 end
