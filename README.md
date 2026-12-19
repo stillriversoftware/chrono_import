@@ -4,13 +4,13 @@ Parses chronograph export files into plain Ruby values. HandloaderPro and Shooti
 both read a file the same way. It has no Rails dependency and never touches a database.
 
 ```ruby
-gem "chrono_import", github: "stillriversoftware/chrono_import", tag: "v0.1.1"
+gem "chrono_import", github: "stillriversoftware/chrono_import", tag: "v0.1.2"
 ```
 
 ```ruby
 result = ChronoImport.parse(io, filename: "series1.csv", time_zone: Time.zone)
 result.format         # :garmin_shotview_csv or :labradar_series_csv
-result.parser_version # "0.1.1"
+result.parser_version # "0.1.2"
 result.strings.each do |string|
   string.started_at
   string.notes
@@ -43,6 +43,29 @@ not depend on it. The default is UTC.
 - `ChronoImport::ParseError`: the format was recognized but the file couldn't be read.
 - `ChronoImport::LimitExceededError`: the file is over one of the `ChronoImport::Limits`. It is a
   `ParseError`, so rescuing that covers both.
+
+## Sample exports for app tests
+
+The real exports in `test/fixtures/files/third_party/` are available to the apps' own tests. Load them
+only there; `require "chrono_import"` doesn't.
+
+```ruby
+require "chrono_import/fixtures"
+
+ChronoImport::Fixtures.devices                  # ["athlon-rangecraft", "garmin-xero-c1", ...]
+ChronoImport::Fixtures.all("garmin-xero-c1")    # absolute paths, sorted
+ChronoImport::Fixtures.path("garmin-xero-c1/Shotview_i.csv")
+
+ChronoImport::Fixtures.each do |path|
+  # upload it and check what the app does
+end
+```
+
+This works when the gem is installed from git, because Bundler checks out the whole repository. A built
+gem ships only `lib/`, so there these methods raise `ChronoImport::Fixtures::Unavailable`.
+
+Most of the samples are formats the parser doesn't read yet. `NOTICE.md` in that folder credits their
+authors, and `SOURCES.md` describes each layout.
 
 ## Development
 
